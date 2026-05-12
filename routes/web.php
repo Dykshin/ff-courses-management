@@ -11,6 +11,7 @@ Route::get('/', function () {
 });
 
 Route::get('bookings/calculate-price', [BookingController::class, 'calculatePrice'])->name('bookings.calculate');
+Route::get('bookings/events', [BookingController::class, 'events'])->name('bookings.events');
 Route::resource('customers', CustomerController::class);
 Route::resource('fields', FieldController::class);
 Route::resource('bookings', BookingController::class);

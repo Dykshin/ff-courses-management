@@ -20,7 +20,9 @@ class BookingController extends Controller
     public function index()
     {
         $bookings = Booking::with(['customer', 'field'])->orderBy('date', 'desc')->paginate(15);
-        return view('bookings.index', compact('bookings'));
+        $customers = Customer::orderBy('name')->get();
+        $fields = Field::where('status', 'active')->orderBy('name')->get();
+        return view('bookings.index', compact('bookings', 'customers', 'fields'));
     }
 
     public function create()
@@ -100,6 +102,43 @@ class BookingController extends Controller
         );
 
         return response()->json(['price' => $price]);
+    }
+
+    public function events()
+    {
+        $bookings = Booking::with(['customer', 'field'])
+            ->where('status', '!=', 'cancelled')
+            ->get();
+
+        $events = $bookings->map(function ($booking) {
+            $color = match($booking->status) {
+                'pending' => '#f59e0b', // Amber
+                'confirmed' => '#4f46e5', // Indigo
+                'paid', 'completed' => '#10b981', // Emerald
+                default => '#9ca3af'
+            };
+
+            return [
+                'id' => $booking->id,
+                'title' => $booking->customer->name . " (" . $booking->field->name . ")",
+                'start' => $booking->date . 'T' . $booking->start_time,
+                'end' => $booking->date . 'T' . $booking->end_time,
+                'color' => $color,
+                'url' => route('bookings.show', $booking),
+                'extendedProps' => [
+                    'customer' => $booking->customer->name,
+                    'phone' => $booking->customer->phone,
+                    'field' => $booking->field->name,
+                    'type' => $booking->field->type,
+                    'status' => $booking->status,
+                    'price' => number_format($booking->total_price, 0, ',', '.') . ' ₫',
+                    'date' => \Carbon\Carbon::parse($booking->date)->format('d/m/Y'),
+                    'time' => \Carbon\Carbon::parse($booking->start_time)->format('H:i') . ' - ' . \Carbon\Carbon::parse($booking->end_time)->format('H:i')
+                ]
+            ];
+        });
+
+        return response()->json($events);
     }
 
     public function destroy(Booking $booking)

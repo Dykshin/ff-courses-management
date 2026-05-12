@@ -1,0 +1,59 @@
+version: '3.8'
+services:
+
+  # PHP Service
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        user: tinnq
+        uid: 1000
+    image: ffms-app
+    container_name: ffms-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    networks:
+      - ffms
+
+  # Nginx Service
+  web:
+    image: nginx:alpine
+    container_name: ffms-web
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./:/var/www
+      - ./docker-compose/nginx:/etc/nginx/conf.d/
+    networks:
+      - ffms
+
+  # MySQL Service
+  db:
+    image: mysql:8.0
+    container_name: ffms-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_USER: ${DB_USERNAME}
+      SERVICE_TAGS: dev
+      SERVICE_NAME: mysql
+    ports:
+      - "3306:3306"
+    volumes:
+      - ffms-db:/var/lib/mysql
+    networks:
+      - ffms
+
+networks:
+  ffms:
+    driver: bridge
+
+volumes:
+  ffms-db:
+    driver: local

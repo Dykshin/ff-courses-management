@@ -87,7 +87,7 @@ class BookingController extends Controller
 
         $start = \Carbon\Carbon::parse($validated['start_time']);
         $end = \Carbon\Carbon::parse($validated['end_time']);
-        if ($end->diffInMinutes($start) < 60) {
+        if ($end->diffInMinutes($start) >= 60) {
             return response()->json(['error' => 'Tối thiểu 1 tiếng'], 422);
         }
 

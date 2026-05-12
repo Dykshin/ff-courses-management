@@ -37,7 +37,7 @@ class BookingService
         $pricingService = new PricingService();
 
         if (!$this->isFieldAvailable($data['field_id'], $data['date'], $data['start_time'], $data['end_time'])) {
-            throw new \Exception('The field is already booked for this time slot.');
+            throw new \Exception('Sân bị trùng với lịch đặt khác!');
         }
 
         $totalPrice = $pricingService->calculatePrice(

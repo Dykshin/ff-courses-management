@@ -32,6 +32,7 @@
                     <div class="ml-10 flex items-baseline space-x-4">
                         <a href="{{ route('bookings.index') }}" class="{{ request()->routeIs('bookings.*') ? 'bg-indigo-700 text-white' : 'text-indigo-100' }} rounded-md px-3 py-2 text-sm font-medium">Đặt sân</a>
                         <a href="{{ route('fields.index') }}" class="{{ request()->routeIs('fields.*') ? 'bg-indigo-700 text-white' : 'text-indigo-100' }} rounded-md px-3 py-2 text-sm font-medium">Sân bóng</a>
+                        <a href="{{ route('price-rates.index') }}" class="{{ request()->routeIs('price-rates.*') ? 'bg-indigo-700 text-white' : 'text-indigo-100' }} rounded-md px-3 py-2 text-sm font-medium">Quản lý giá</a>
                         <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'bg-indigo-700 text-white' : 'text-indigo-100' }} rounded-md px-3 py-2 text-sm font-medium">Khách hàng</a>
                     </div>
                 </div>
